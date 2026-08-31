@@ -1,3 +1,6 @@
+# Game of Life as a Comonad
+
+# Basics
 right object 1 with ! is
 end object;
 
@@ -12,6 +15,14 @@ right object exp(a,b) with curry is
  eval: prod(exp, a) -> b
 end object;
 
+left object Maybe(a) with case is
+ just: a -> Maybe
+ nothing: 1 -> Maybe
+end object;
+
+
+# List
+
 left object list(a) with reduce is
  nil: 1 -> list
  cons: prod(a, list(a)) -> list(a)
@@ -22,25 +33,23 @@ let concat = reduce(nil,append);
 let listStrength = fst.eval.prod(reduce(curry(prod(nil,I)), curry(pair(cons.pair(pair(fst.fst, snd), fst.eval.pair(snd.fst,snd)), snd))), I);
 
 
+# Logic
+
 left object bool with if is
  true: 1->bool
  false: 1->bool
 end object;
 
-left object Maybe(a) with case is
- just: a -> Maybe
- nothing: 1 -> Maybe
-end object;
-
 let and = eval.prod(if(curry(snd), curry(false.!)), I);
+
+
+# Numbers
+
 left object nat with pr is
  0: 1 -> nat
  s: nat -> nat
 end object;
 
-let add = eval.prod(pr(curry(snd),curry(s.eval)),I);
-let mul = eval.prod(pr(curry(0.!), curry(add.pair(snd,eval))), I);
-let pow = eval.prod(pr(curry(s.0.!), curry(mul.pair(snd,eval))), I);
 let pred = fst.pr(pair(0,0),pair(snd, s.snd));
 let sub = eval.prod(pr(curry(snd), curry(pred.eval)), I).swap;
 let is0 = pr(true, false.!);
@@ -49,6 +58,7 @@ let eq = and.pair(leq,leq.swap);
 
 
 # Streams
+
 right object stream(a) with unfold is
  head: stream -> a
  tail: stream -> stream
@@ -61,16 +71,22 @@ let fromList = eval.prod(reduce(curry(repeat.snd),
     	curry(prepend.pair(fst.fst, eval.pair(snd.fst,snd)))), I);
 
 
-# Cursor and Grid
+# Cursor and Grid Comonad
+
 let down = pair(tail.fst, prepend.pair(head.fst, snd));
 let up = pair(prepend.pair(head.snd, fst), tail.snd);
 let fwd = prod(stream(up),stream(up));
 let bkw = prod(stream(down),stream(down));
 
 let extract = head.snd.head.snd;
+let extend(f) = pair(unfold(pair(unfold(f, bkw).bkw, unfold(f, fwd)), down).down,
+    	      	     unfold(pair(unfold(f, bkw).bkw, unfold(f, fwd)), up));
+
+
+# Util
 
 let fromList2D = pair(repeat.pair(repeat,repeat).snd,fromList.pair(list(pair(repeat.snd,fromList)).listStrength, pair(repeat,repeat).snd));
-let nats = pair(I,I).unfold(I,s).0;
+
 
 let get2 = cons.pair(extract.bkw, cons.pair(extract.fwd, nil.!));
 let get3 = cons.pair(extract.bkw, cons.pair(extract, cons.pair(extract.fwd, nil.!)));
@@ -79,23 +95,23 @@ let get8 = concat.cons.pair(get3.up, cons.pair(get2, cons.pair(get3.down, nil.!)
 
 let count8 = reduce(0.!, eval.prod(if(curry(s.snd),curry(snd)), I)).get8;
 
-let extend(f) = pair(unfold(pair(unfold(f, bkw).bkw, unfold(f, fwd)), down).down,
-    	      	     unfold(pair(unfold(f, bkw).bkw, unfold(f, fwd)), up));
-
-# Gamelogic
-let rules = cons.pair(pair(s.s.0.!, I),
-            cons.pair(pair(s.s.s.0.!, true.!),
-	    nil.!));
 let assoc = eval.prod(reduce(curry(nothing.!), curry(eval.pair(if(curry(fst.snd),curry(snd.snd)).eq.pair(fst.fst.fst, snd), pair(just.snd.fst.fst, eval.pair(snd.fst, snd))))), I);
 
-let nextCell = case(I,false).assoc.pair(rules.extract, count8);
-let gol = unfold(I,extend(nextCell)).fromList2D;
-
-# Get Screen
 let fromStream = list(take.swap).listStrength.pair(take.pair(fst, stream(snd).snd.snd), fst);
 
 
+# Gamelogic
+
+let rules = cons.pair(pair(s.s.0.!, I),
+            cons.pair(pair(s.s.s.0.!, true.!),
+	    nil.!));
+let nextCell = case(I,false).assoc.pair(rules.extract, count8);
+
+let gol = unfold(I,extend(nextCell)).fromList2D;
+
+
 # Test
+
 let blinker = cons.pair(take.pair(s.s.s.0, repeat.true), nil);
 let glider = cons.pair(cons.pair(false, cons.pair(true, nil)),
              cons.pair(cons.pair(true, nil),

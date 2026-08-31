@@ -1,0 +1,39 @@
+* Game of Life
+  Implementation of [[https://github.com/BartoszMilewski/GameOfLife][Conway's Game of Life as a Comonad]] in [[https://github.com/msakai/cpl][a Categorical Programming Language]]. The source code is included inside ~GOL.cpl~ and ~gol.py~ is a script which formates the CPL coutput into a viewable Gamescreen.
+
+  #+begin_example
+> ./run.sh
+[Raw Output...]
+
+Iteration 1:
+· · ■ ·
+· ■ · ·
+· ■ ■ ■
+· · · ·
+
+Iteration 2:
+· · · ·
+· ■ · ■
+· ■ ■ ·
+· · ■ ·
+
+Iteration 3:
+· · · ·
+· ■ · ·
+· ■ · ■
+· ■ ■ ·
+
+Iteration 4:
+· · · ·
+· · ■ ·
+■ ■ · ·
+· ■ ■ ·
+
+Iteration 5:
+· · · ·
+· ■ · ·
+■ · · ·
+■ ■ ■ ·
+  #+end_example
+
+This project uses the [[https://hackage.haskell.org/package/CPL][CPL Interpreter from Hackage]] which can be installed with ~cabal install cpl~.
